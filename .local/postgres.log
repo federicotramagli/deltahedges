@@ -1,0 +1,1029 @@
+2026-03-24 20:43:00.124 CET [83085] LOG:  starting PostgreSQL 16.13 (Homebrew) on aarch64-apple-darwin23.6.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.6), 64-bit
+2026-03-24 20:43:00.127 CET [83085] LOG:  listening on IPv6 address "::1", port 54322
+2026-03-24 20:43:00.127 CET [83085] LOG:  listening on IPv4 address "127.0.0.1", port 54322
+2026-03-24 20:43:00.127 CET [83085] LOG:  listening on Unix socket "/tmp/.s.PGSQL.54322"
+2026-03-24 20:43:00.134 CET [83088] LOG:  database system was shut down at 2026-03-24 20:42:01 CET
+2026-03-24 20:43:00.139 CET [83085] LOG:  database system is ready to accept connections
+2026-03-24 20:43:02.564 CET [83095] FATAL:  database "federicotramagli" does not exist
+2026-03-24 20:48:00.137 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 20:48:21.537 CET [83086] LOG:  checkpoint complete: wrote 214 buffers (1.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=21.391 s, sync=0.005 s, total=21.401 s; sync files=148, longest=0.001 s, average=0.001 s; distance=1213 kB, estimate=1213 kB; lsn=0/1671BE8, redo lsn=0/1642C90
+2026-03-24 20:53:00.542 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 20:53:06.229 CET [83086] LOG:  checkpoint complete: wrote 57 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=5.678 s, sync=0.002 s, total=5.688 s; sync files=25, longest=0.001 s, average=0.001 s; distance=193 kB, estimate=1111 kB; lsn=0/1673168, redo lsn=0/1673130
+2026-03-24 21:04:12.648 CET [87495] ERROR:  invalid input syntax for type uuid: "..."
+2026-03-24 21:04:12.648 CET [87495] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-03-24 21:04:12.648 CET [87495] STATEMENT:  
+	        select cl.*, hs.slot_name
+	        from cycle_logs cl
+	        join hedging_slots hs on hs.id = cl.slot_id
+	        where cl.user_id = $1
+	        order by cl.closed_at desc
+	      
+2026-03-24 21:04:12.648 CET [87496] ERROR:  invalid input syntax for type uuid: "..."
+2026-03-24 21:04:12.648 CET [87496] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-03-24 21:04:12.648 CET [87496] STATEMENT:  
+	        select
+	          ta.account_type,
+	          ta.platform,
+	          ta.account_name,
+	          ta.login_ciphertext,
+	          ta.password_ciphertext,
+	          ta.server_ciphertext,
+	          ta.broker_lot_step::text,
+	          hs.challenge
+	        from trading_accounts ta
+	        left join hedging_slots hs
+	          on hs.id = ta.slot_id
+	        where ta.user_id = $1
+	          and ta.login_ciphertext is not null
+	          and ta.password_ciphertext is not null
+	          and ta.server_ciphertext is not null
+	      
+2026-03-24 21:04:12.650 CET [87494] ERROR:  invalid input syntax for type uuid: "..."
+2026-03-24 21:04:12.650 CET [87494] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-03-24 21:04:12.650 CET [87494] STATEMENT:  
+	      select
+	        hs.id,
+	        hs.slot_name,
+	        hs.challenge,
+	        hs.phase,
+	        hs.runtime_status,
+	        hs.cycle_state,
+	        hs.broker_account_name,
+	        hs.updated_at,
+	        prop.id as prop_account_id,
+	        broker.id as broker_account_id,
+	        prop.platform as prop_platform,
+	        broker.platform as broker_platform,
+	        prop.login_ciphertext as prop_login_ciphertext,
+	        prop.server_ciphertext as prop_server_ciphertext,
+	        broker.login_ciphertext as broker_login_ciphertext,
+	        broker.server_ciphertext as broker_server_ciphertext,
+	        prop.deployment_state as prop_deployment_state,
+	        broker.deployment_state as broker_deployment_state,
+	        prop.connection_status as prop_connection_status,
+	        broker.connection_status as broker_connection_status,
+	        sp.parameters_profile,
+	        sp.phase1_base_target,
+	        sp.broker_start_equity,
+	        sp.risk_per_trade,
+	        sp.max_daily_trades,
+	        sp.orphan_timeout_ms,
+	        sr.current_target,
+	        sr.current_multiplier,
+	        sr.cycle_balance,
+	        sr.prop_equity,
+	        sr.broker_equity
+	      from hedging_slots hs
+	      left join trading_accounts prop
+	        on prop.slot_id = hs.id and prop.account_type = 'PROP'
+	      left join trading_accounts broker
+	        on broker.slot_id = hs.id and broker.account_type = 'BROKER'
+	      left join slot_parameters sp
+	        on sp.slot_id = hs.id
+	      left join slot_runtime sr
+	        on sr.slot_id = hs.id
+	      where hs.user_id = $1
+	      order by hs.created_at desc
+	    
+2026-03-24 21:37:27.130 CET [92564] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 21:37:27.130 CET [92564] DETAIL:  Failing row contains (eec1fbc7-4cdd-46af-87c2-665df614c351, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 21:37:27.128774+01, 2026-03-24 21:37:27.128774+01).
+2026-03-24 21:37:27.130 CET [92564] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 21:37:39.952 CET [92571] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:39.952 CET [92571] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:39.952 CET [92571] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:37:40.003 CET [92571] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:40.003 CET [92571] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:40.003 CET [92571] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:37:40.440 CET [92571] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:40.440 CET [92571] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:40.440 CET [92571] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:37:40.463 CET [92571] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:40.463 CET [92571] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:40.463 CET [92571] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:37:53.571 CET [92575] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:53.571 CET [92575] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:53.571 CET [92575] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:37:53.605 CET [92575] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:37:53.605 CET [92575] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:37:53.605 CET [92575] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:06.400 CET [92579] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:06.400 CET [92579] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:06.400 CET [92579] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:06.423 CET [92579] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:06.423 CET [92579] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:06.423 CET [92579] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:06.768 CET [92579] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:06.768 CET [92579] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:06.768 CET [92579] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:06.788 CET [92579] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:06.788 CET [92579] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:06.788 CET [92579] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:41.992 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:41.992 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:41.992 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:42.033 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:42.033 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:42.033 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:43.186 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:43.186 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:43.186 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:46.351 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:46.351 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:46.351 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:47.183 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:47.183 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:47.183 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:49.141 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:49.141 CET [92589] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-03-24 21:38:49.141 CET [92589] STATEMENT:  select challenge, phase from hedging_slots where id = $1 and user_id = $2
+2026-03-24 21:38:50.155 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:50.155 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:50.155 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:51.184 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:51.184 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:51.184 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:53.597 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:53.597 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:53.597 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:55.180 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:55.180 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:55.180 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:57.056 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:57.056 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:57.056 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:38:59.221 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:38:59.221 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:38:59.221 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:03.440 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:03.440 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:03.440 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:07.421 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:07.421 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:07.421 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:11.182 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:11.182 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:11.182 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:15.181 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:15.181 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:15.181 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:19.180 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:19.180 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:19.180 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:23.182 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:23.182 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:23.182 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:27.182 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:27.182 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:27.182 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:31.182 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:31.182 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:31.182 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:35.179 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:35.179 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:35.179 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:39.180 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:39.180 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:39.180 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:43.180 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:43.180 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:43.180 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:47.181 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:47.181 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:47.181 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:51.181 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:51.181 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:51.181 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:54.526 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 21:39:55.360 CET [92589] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:55.360 CET [92589] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:55.360 CET [92589] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:56.732 CET [92716] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774384645879"
+2026-03-24 21:39:56.732 CET [92716] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:39:56.732 CET [92716] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:39:57.218 CET [83086] LOG:  checkpoint complete: wrote 10 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.012 s, sync=0.002 s, total=2.976 s; sync files=7, longest=0.001 s, average=0.001 s; distance=2 kB, estimate=1000 kB; lsn=0/1674430, redo lsn=0/16739C8
+2026-03-24 21:41:18.547 CET [93651] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 21:41:18.547 CET [93651] DETAIL:  Failing row contains (879d7bf3-8dce-465d-8e30-3b0e11c1b97d, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 21:41:18.534546+01, 2026-03-24 21:41:18.534546+01).
+2026-03-24 21:41:18.547 CET [93651] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 21:42:19.197 CET [93803] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 21:42:19.197 CET [93803] DETAIL:  Failing row contains (4c204a21-ff8b-4f25-9725-af582d032bf5, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 21:42:19.186356+01, 2026-03-24 21:42:19.186356+01).
+2026-03-24 21:42:19.197 CET [93803] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 21:56:42.425 CET [94642] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 21:56:42.425 CET [94642] DETAIL:  Failing row contains (13e89bd2-19bb-4c78-843a-5af180fb34c8, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 21:56:42.414448+01, 2026-03-24 21:56:42.414448+01).
+2026-03-24 21:56:42.425 CET [94642] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 21:56:57.578 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:56:57.578 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:56:57.578 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:56:57.606 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:56:57.606 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:56:57.606 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:01.258 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:01.258 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:01.258 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:01.275 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:01.275 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:01.275 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:03.828 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:03.828 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:03.828 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:03.887 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:03.887 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:03.887 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:07.844 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:07.844 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:07.844 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:07.859 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:07.859 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:07.859 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:11.004 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:11.004 CET [94658] CONTEXT:  unnamed portal parameter $1 = '...'
+2026-03-24 21:57:11.004 CET [94658] STATEMENT:  select challenge, phase from hedging_slots where id = $1 and user_id = $2
+2026-03-24 21:57:14.236 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:14.236 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:14.236 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:14.266 CET [94658] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:14.266 CET [94658] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:14.266 CET [94658] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:26.138 CET [94673] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:26.138 CET [94673] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:26.138 CET [94673] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 21:57:26.146 CET [94673] ERROR:  invalid input syntax for type uuid: "cyc_slot_1774385800951"
+2026-03-24 21:57:26.146 CET [94673] CONTEXT:  unnamed portal parameter $2 = '...'
+2026-03-24 21:57:26.146 CET [94673] STATEMENT:  
+	        select
+	          account_type,
+	          platform,
+	          metaapi_account_id,
+	          login_ciphertext,
+	          password_ciphertext,
+	          server_ciphertext,
+	          broker_lot_step::text,
+	          account_name
+	        from trading_accounts
+	        where user_id = $1 and slot_id = $2
+	      
+2026-03-24 22:10:45.300 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:45.300 CET [95553] DETAIL:  Failing row contains (b7f44803-a850-4212-86f6-079b8e730f33, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:45.292505+01, 2026-03-24 22:10:45.292505+01).
+2026-03-24 22:10:45.300 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:52.557 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:52.557 CET [95553] DETAIL:  Failing row contains (9c871b1e-df5b-4377-bb2c-9f34574a93c8, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:52.556808+01, 2026-03-24 22:10:52.556808+01).
+2026-03-24 22:10:52.557 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:53.759 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:53.759 CET [95553] DETAIL:  Failing row contains (2a465ce7-0747-45e7-94bb-5e5832a9941f, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:53.759212+01, 2026-03-24 22:10:53.759212+01).
+2026-03-24 22:10:53.759 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.289 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.289 CET [95553] DETAIL:  Failing row contains (7aecfe58-b678-4dc0-8f8e-d084693eb005, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.288318+01, 2026-03-24 22:10:54.288318+01).
+2026-03-24 22:10:54.289 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.371 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.371 CET [95553] DETAIL:  Failing row contains (7d7b46d9-6c26-4632-bd11-ee3996da41c2, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.37087+01, 2026-03-24 22:10:54.37087+01).
+2026-03-24 22:10:54.371 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.517 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.517 CET [95553] DETAIL:  Failing row contains (a6ded4b0-f8e7-47da-ad53-d48194fce298, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.517172+01, 2026-03-24 22:10:54.517172+01).
+2026-03-24 22:10:54.517 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.678 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.678 CET [95553] DETAIL:  Failing row contains (eecaf952-d478-487b-8aa2-db1b1d2062e2, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.677694+01, 2026-03-24 22:10:54.677694+01).
+2026-03-24 22:10:54.678 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.822 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.822 CET [95553] DETAIL:  Failing row contains (4c118848-8c49-48b5-92c4-1eb25c269dd9, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.821805+01, 2026-03-24 22:10:54.821805+01).
+2026-03-24 22:10:54.822 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:54.958 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:54.958 CET [95553] DETAIL:  Failing row contains (4153996e-5e4c-4480-ad56-12a0e05848a2, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:54.95779+01, 2026-03-24 22:10:54.95779+01).
+2026-03-24 22:10:54.958 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:55.113 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:55.113 CET [95553] DETAIL:  Failing row contains (a7320654-1de4-4d59-90b1-ebd0f606ea62, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:55.113094+01, 2026-03-24 22:10:55.113094+01).
+2026-03-24 22:10:55.113 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:55.931 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:55.931 CET [95553] DETAIL:  Failing row contains (fdff3bbf-dce4-4ad6-8d91-dc958e832e84, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:55.931248+01, 2026-03-24 22:10:55.931248+01).
+2026-03-24 22:10:55.931 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:10:56.067 CET [95553] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:10:56.067 CET [95553] DETAIL:  Failing row contains (bb717028-42df-4451-a629-57e62ff83fae, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:10:56.066535+01, 2026-03-24 22:10:56.066535+01).
+2026-03-24 22:10:56.067 CET [95553] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:00.158 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:00.158 CET [95557] DETAIL:  Failing row contains (4cbdeefb-8010-4167-bc41-e01ad5994511, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:00.157722+01, 2026-03-24 22:11:00.157722+01).
+2026-03-24 22:11:00.158 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:05.558 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:05.558 CET [95557] DETAIL:  Failing row contains (5c77572d-c718-4677-b330-30c55bb63f1c, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:05.557235+01, 2026-03-24 22:11:05.557235+01).
+2026-03-24 22:11:05.558 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:06.027 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:06.027 CET [95557] DETAIL:  Failing row contains (a16d6f0a-9ed1-43b6-aa29-9a1c7a8205a3, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:06.0271+01, 2026-03-24 22:11:06.0271+01).
+2026-03-24 22:11:06.027 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:06.181 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:06.181 CET [95557] DETAIL:  Failing row contains (2c5887bd-eecb-4235-a3d8-3d8732cd0ce8, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:06.180255+01, 2026-03-24 22:11:06.180255+01).
+2026-03-24 22:11:06.181 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:06.566 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:06.566 CET [95557] DETAIL:  Failing row contains (325e6156-caf2-48ef-adee-8ebbb60487d5, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:06.563985+01, 2026-03-24 22:11:06.563985+01).
+2026-03-24 22:11:06.566 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:06.633 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:06.633 CET [95557] DETAIL:  Failing row contains (b8e18f36-7451-4723-a9a8-715bd8dbe8dc, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:06.633001+01, 2026-03-24 22:11:06.633001+01).
+2026-03-24 22:11:06.633 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:11:06.779 CET [95557] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:11:06.779 CET [95557] DETAIL:  Failing row contains (e7449fb0-e8b5-46bb-a1b0-a7c81c5fc3a4, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:11:06.779593+01, 2026-03-24 22:11:06.779593+01).
+2026-03-24 22:11:06.779 CET [95557] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:13:04.767 CET [95722] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:13:04.767 CET [95722] DETAIL:  Failing row contains (0a37e309-b3a9-447a-a2bf-9a85580aecd8, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:13:04.756479+01, 2026-03-24 22:13:04.756479+01).
+2026-03-24 22:13:04.767 CET [95722] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:13:04.767 CET [95721] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:13:04.767 CET [95721] DETAIL:  Failing row contains (897af249-4e74-43fc-bb7f-7b1545e033ed, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot 01, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:13:04.756677+01, 2026-03-24 22:13:04.756677+01).
+2026-03-24 22:13:04.767 CET [95721] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:18:57.791 CET [96007] ERROR:  null value in column "seat_id" of relation "hedging_slots" violates not-null constraint
+2026-03-24 22:18:57.791 CET [96007] DETAIL:  Failing row contains (1ee93ad2-802f-4c97-8786-bd084b5e5e8b, 4068effa-969b-40e2-85d0-5e83a90d104b, null, Slot API Test, FundingPips 100K, Fase 1, DRAFT, FASE_1_ACTIVE, BOZZA, null, null, null, 2026-03-24 22:18:57.787836+01, 2026-03-24 22:18:57.787836+01).
+2026-03-24 22:18:57.791 CET [96007] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:21:34.627 CET [96172] WARNING:  there is no transaction in progress
+2026-03-24 22:22:00.642 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 22:22:03.902 CET [83086] LOG:  checkpoint complete: wrote 33 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=3.255 s, sync=0.002 s, total=3.265 s; sync files=19, longest=0.001 s, average=0.001 s; distance=35 kB, estimate=904 kB; lsn=0/167C920, redo lsn=0/167C8E8
+2026-03-24 22:34:21.204 CET [96993] ERROR:  duplicate key value violates unique constraint "hedging_slots_user_slot_name_idx"
+2026-03-24 22:34:21.204 CET [96993] DETAIL:  Key (user_id, slot_name)=(4068effa-969b-40e2-85d0-5e83a90d104b, Slot API Test) already exists.
+2026-03-24 22:34:21.204 CET [96993] STATEMENT:  
+	        insert into hedging_slots (user_id, slot_name, challenge, phase, runtime_status, cycle_state)
+	        values ($1, $2, $3, $4, 'DRAFT', 'FASE_1_ACTIVE')
+	        returning id, updated_at
+	      
+2026-03-24 22:37:49.366 CET [97165] ERROR:  syntax error at or near "Slot" at character 47
+2026-03-24 22:37:49.366 CET [97165] STATEMENT:  delete from hedging_slots where slot_name = ''Slot API Verify'';
+2026-03-24 22:38:08.861 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 22:38:10.089 CET [83086] LOG:  checkpoint complete: wrote 13 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.221 s, sync=0.001 s, total=1.229 s; sync files=13, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=814 kB; lsn=0/167DA20, redo lsn=0/167D9E8
+2026-03-24 22:56:33.770 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 22:56:36.119 CET [83086] LOG:  checkpoint complete: wrote 24 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=2.342 s, sync=0.002 s, total=2.350 s; sync files=21, longest=0.001 s, average=0.001 s; distance=25 kB, estimate=735 kB; lsn=0/1683EF8, redo lsn=0/1683EC0
+2026-03-24 23:01:49.163 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:01:51.000 CET [83086] LOG:  checkpoint complete: wrote 19 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.831 s, sync=0.002 s, total=1.839 s; sync files=14, longest=0.001 s, average=0.001 s; distance=68 kB, estimate=668 kB; lsn=0/1695168, redo lsn=0/1695130
+2026-03-24 23:16:49.012 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:16:49.358 CET [83086] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.312 s, sync=0.003 s, total=0.346 s; sync files=3, longest=0.003 s, average=0.001 s; distance=5 kB, estimate=602 kB; lsn=0/1696898, redo lsn=0/1696860
+2026-03-24 23:21:49.377 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:21:50.710 CET [83086] LOG:  checkpoint complete: wrote 14 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.328 s, sync=0.002 s, total=1.335 s; sync files=10, longest=0.001 s, average=0.001 s; distance=70 kB, estimate=549 kB; lsn=0/16A9B70, redo lsn=0/16A8298
+2026-03-24 23:26:49.744 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:26:50.973 CET [83086] LOG:  checkpoint complete: wrote 13 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=1.224 s, sync=0.002 s, total=1.232 s; sync files=10, longest=0.001 s, average=0.001 s; distance=69 kB, estimate=501 kB; lsn=0/16B9878, redo lsn=0/16B9840
+2026-03-24 23:32:13.660 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:32:13.873 CET [83086] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.209 s, sync=0.001 s, total=0.214 s; sync files=2, longest=0.001 s, average=0.001 s; distance=8 kB, estimate=451 kB; lsn=0/16BBBC8, redo lsn=0/16BBB90
+2026-03-24 23:40:31.987 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:40:32.810 CET [83086] LOG:  checkpoint complete: wrote 9 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.818 s, sync=0.001 s, total=0.824 s; sync files=6, longest=0.001 s, average=0.001 s; distance=36 kB, estimate=410 kB; lsn=0/16C4CC0, redo lsn=0/16C4C88
+2026-03-24 23:50:14.973 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:50:15.491 CET [83086] LOG:  checkpoint complete: wrote 6 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.511 s, sync=0.002 s, total=0.519 s; sync files=4, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=370 kB; lsn=0/16C8450, redo lsn=0/16C8418
+2026-03-24 23:55:26.697 CET [83086] LOG:  checkpoint starting: time
+2026-03-24 23:55:26.908 CET [83086] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.206 s, sync=0.001 s, total=0.214 s; sync files=2, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=335 kB; lsn=0/16CBF78, redo lsn=0/16CBF40

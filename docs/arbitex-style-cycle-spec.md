@@ -210,50 +210,66 @@ A cycle can restart only when:
 - Broker loss: `1_529 * 0.8 = 1_223.2`
 - Final broker equity: `4_000 - 1_223.2 = 2_776.8`
 - Next recovery target:
-  - `T1 = 1_529 + 1_223.2 = 2_752.2`
+  - `T1 = (1_223.2 + 529) * 1.2 = 2_102.64`
 - Next multiplier:
-  - `M1 = 2_752.2 / 10_000 = 0.27522`
+  - `M1 = 2_102.64 / 10_000 = 0.210264`
 
 ### Stage 2: Practitioner
 
-- `T1 = 2_752.2`
-- `M1 = 0.27522`
+Current revised product rule:
+
+- phase 1 broker loss = `phase_1_base_target * 0.8`
+- phase 2 recovery target:
+  - `(phase_1_loss + challenge_fee) * 1.2`
+- phase 2 pass loss:
+  - `phase_2_recovery_target * 0.5`
+
+Example with `phase_1_base_target = 1_529` and `challenge_fee = 529`:
+
+- `phase_1_loss = 1_529 * 0.8 = 1_223.2`
+- `T1 = (1_223.2 + 529) * 1.2 = 2_102.64`
+- `M1 = 2_102.64 / 10_000 = 0.210264`
 
 #### Fail Practitioner
 
 - Prop result: `-10_000`
-- Broker result: `+2_752.2`
-- Final broker equity: `2_776.8 + 2_752.2 = 5_529`
+- Broker result: `+2_102.64`
+- Final broker equity: `2_776.8 + 2_102.64 = 4_879.44`
 
 #### Pass Practitioner
 
 - Prop result: `+5_000`
-- Broker loss: `2_752.2 * 0.5 = 1_376.1`
-- Final broker equity: `2_776.8 - 1_376.1 = 1_400.7`
+- Broker loss: `2_102.64 * 0.5 = 1_051.32`
+- Final broker equity: `2_776.8 - 1_051.32 = 1_725.48`
 - Next recovery target:
-  - `T2 = 2_752.2 + 1_376.1 = 4_128.3`
+  - funded logic is no longer derived from `T1 + loss`
 - Next multiplier:
-  - `M2 = 4_128.3 / 10_000 = 0.41283`
+  - funded uses a fixed prop-to-broker ratio of `0.40`
 
 ### Stage 3: Funded / Master
 
-- `T2 = 4_128.3`
-- `M2 = 0.41283`
+Current revised product rule:
+
+- prop lot `1.00` -> broker lot `0.40`
+- funded multiplier is fixed, not recursively derived from previous stages
+- for a `100k` account with static `10k` drawdown:
+  - `funded recovery target = 10_000 * 0.40 = 4_000`
+  - `funded pass loss at +5% = 4_000 * 0.5 = 2_000`
 
 #### Fail Funded Account
 
 - Prop result: `-10_000`
-- Broker result: `+4_128.3`
-- Final broker equity: `1_400.7 + 4_128.3 = 5_529`
+- Broker result: `+4_000`
+- Final broker equity: `1_725.48 + 4_000 = 5_725.48`
 
 #### Reach First Payout at +5%
 
 - Gross payout target: `5_000`
 - Payout split assumption in the example: `80%`
 - Real payout received: `4_000`
-- Broker loss: `4_128.3 * 0.5 = 2_064.15`
+- Broker loss: `4_000 * 0.5 = 2_000`
 - Broker equity before payout transfer:
-  - `1_400.7 - 2_064.15 = -663.45`
+  - `1_725.48 - 2_000 = -274.52`
 
 Conclusion:
 
@@ -264,38 +280,27 @@ Conclusion:
 
 ## Key Invariants
 
-### Fixed Failure Outcome
+### Recovery Logic
 
-If sizing follows the formulas exactly, a prop failure at any stage brings the
-broker back to:
+With the revised product rule:
 
-- `broker_terminal_equity = B0 + C + N`
+- phase 1 keeps the original asymmetric target logic
+- phase 2 is derived from:
+  - `phase_1_loss + challenge_fee + 20%`
+- funded does not reuse recursive growth
+- funded uses a fixed broker ratio of `0.40`
 
-In the canonical example:
-
-- `4_000 + 529 + 1_000 = 5_529`
-
-### Recovery Target Growth
-
-Recovery target evolves multiplicatively:
-
-- `T1 = T0 * (1 + R1)`
-- `T2 = T1 * (1 + R2)`
-- `T3 = T2 * (1 + R3)`
-
-For the example:
-
-- `T1 = 1_529 * 1.8 = 2_752.2`
-- `T2 = 2_752.2 * 1.5 = 4_128.3`
+This means there is no longer a single fixed terminal-equity invariant shared by
+all fail branches.
 
 ### Broker Survival Threshold
 
 Ignoring margin constraints and considering only equity:
 
 - to survive until after Student + Practitioner passes:
-  - `required_broker_equity > T0 * R1 + T1 * R2`
+  - `required_broker_equity > phase_1_loss + phase_2_pass_loss`
 - to survive until after the first funded payout target:
-  - `required_broker_equity > T0 * R1 + T1 * R2 + T2 * R3`
+  - `required_broker_equity > phase_1_loss + phase_2_pass_loss + funded_pass_loss`
 
 Canonical example:
 
